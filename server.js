@@ -12,8 +12,14 @@ const EXPIRY_CHECK_MS = 5000; // clean expired messages
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Health endpoint for uptime monitoring
 app.get('/_/health', (req, res) => res.json({ status: 'ok' }));
 
+// Simple endpoint for Uptime Robot ping
+app.get('/uptime', (req, res) => res.send('OK'));
+
+// Use dynamic port for hosting platforms
+const PORT = process.env.PORT || 3000;
 const server = http.createServer(app);
 const wss = new WebSocket.Server({ noServer: true });
 
@@ -97,6 +103,6 @@ setInterval(() => {
   }
 }, EXPIRY_CHECK_MS);
 
-server.listen(3000, () => {
-  console.log('Relay running on http://localhost:3000');
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`Relay running on http://localhost:${PORT}`);
 });
